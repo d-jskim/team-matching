@@ -1,4 +1,16 @@
 import os
+import streamlit as st
+
+
+def get_setting(name, default):
+    try:
+        if name in st.secrets:
+            return str(st.secrets[name])
+    except Exception:
+        pass
+
+    return os.getenv(name, default)
+
 
 CLASS_SIZE = 10
 
@@ -16,12 +28,20 @@ DOMAINS = [
 PYTHON_LEVELS = ["상", "중", "하"]
 ML_LEVELS = ["상", "중", "하"]
 
-# MVP용 Admin 계정
-# 배포 전에는 Streamlit Secrets 또는 환경변수로 변경
-ADMIN_ID = os.getenv("TEAM_MATCHING_ADMIN_ID", "admin")
-ADMIN_PASSWORD = os.getenv("TEAM_MATCHING_ADMIN_PASSWORD", "admin1234")
+ADMIN_ID = get_setting(
+    "TEAM_MATCHING_ADMIN_ID",
+    "admin",
+)
 
-"""
-ID: admin
-Password: admin1234
-"""
+ADMIN_PASSWORD = get_setting(
+    "TEAM_MATCHING_ADMIN_PASSWORD",
+    "admin1234",
+)
+
+DEMO_MODE = (
+    get_setting(
+        "DEMO_MODE",
+        "false",
+    ).lower()
+    == "true"
+)
