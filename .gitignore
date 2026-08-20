@@ -2,7 +2,7 @@
 __pycache__/
 *.pyc
 
-team_matching.db
+*.db
 
 .streamlit/secrets.toml
 
