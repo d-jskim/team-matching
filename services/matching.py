@@ -5,6 +5,11 @@ from services.classifier import (
     classify_major,
 )
 
+SKILL_WEIGHT = 1.0
+MAJOR_WEIGHT = 0.5
+CAREER_WEIGHT = 0.5
+FILL_WEIGHT = 0.1
+
 LEVEL_SCORE = {
     "상": 3,
     "중": 2,
@@ -168,10 +173,10 @@ def _placement_cost(
     )
 
     return (
-        skill_cost
-        + 0.5 * major_cost
-        + 0.5 * career_cost
-        + 0.1 * fill_ratio
+        SKILL_WEIGHT * skill_cost
+        + MAJOR_WEIGHT * major_cost
+        + CAREER_WEIGHT * career_cost
+        + FILL_WEIGHT * fill_ratio
     )
 
 
