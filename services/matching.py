@@ -14,8 +14,11 @@ CAREER_WEIGHT = 0.5
 FILL_WEIGHT = 0.1
 
 # 실험용 Cost Trace
-TRACE_ENABLED = True
-TRACE_TARGET_IDS = {"9417"}
+TRACE_ENABLED = False
+TRACE_TARGET_IDS = {"5367"}
+
+# Greedy 배치 순서 확인
+TRACE_SELECTION_ENABLED = False
 
 LEVEL_SCORE = {
     "상": 3,
@@ -397,6 +400,16 @@ def create_teams(
                 print(
                     f"[SELECTED] {ids_text} -> {best_team['team_number']}조"
                 )
+        
+        if TRACE_SELECTION_ENABLED:
+            ids_text = ", ".join(
+                f"#{student['anonymous_number']}"
+                for student in unit
+            )
+
+            print(
+                f"[SELECTED ALL] {ids_text} -> {best_team['team_number']}조"
+            )
 
         _add_unit(
             best_team,
@@ -442,6 +455,11 @@ def create_teams(
                 global_career_ratio,
             ),
         )
+        
+        if TRACE_SELECTION_ENABLED:
+            print(
+                f"[SELECTED ALL] #{student['anonymous_number']} -> {best_team['team_number']}조"
+            )
 
         _add_unit(
             best_team,
