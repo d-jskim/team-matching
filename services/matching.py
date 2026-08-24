@@ -5,10 +5,17 @@ from services.classifier import (
     classify_major,
 )
 
+
+# Baseline Weights
+# Skill : 1.0 / Major : 0.5 / Career : 0.5 / Fill : 0.1
 SKILL_WEIGHT = 1.0
 MAJOR_WEIGHT = 0.5
 CAREER_WEIGHT = 0.5
 FILL_WEIGHT = 0.1
+
+# 실험용 Cost Trace
+TRACE_ENABLED = True
+TRACE_TARGET_IDS = {"9417"}
 
 LEVEL_SCORE = {
     "상": 3,
@@ -156,7 +163,7 @@ def _placement_cost(
 
     fill_ratio = (
         new_count / team["capacity"]
-    )
+    ) # Fill Cost로 사용
 
     skill_cost = abs(
         new_skill_avg - global_skill_avg
@@ -171,13 +178,44 @@ def _placement_cost(
         new_career_ratio
         - global_career_ratio
     )
+    
+    # fill_cost는 fill_ratio로 계산 (fill_cost = fill_ratio)
 
-    return (
-        SKILL_WEIGHT * skill_cost
-        + MAJOR_WEIGHT * major_cost
-        + CAREER_WEIGHT * career_cost
-        + FILL_WEIGHT * fill_ratio
+    skill_weighted = SKILL_WEIGHT * skill_cost
+    major_weighted = MAJOR_WEIGHT * major_cost
+    career_weighted = CAREER_WEIGHT * career_cost
+    fill_weighted = FILL_WEIGHT * fill_ratio
+
+    total_cost = (
+        skill_weighted
+        + major_weighted
+        + career_weighted
+        + fill_weighted
     )
+    
+    # 실험용 Trace
+    unit_ids = {
+        str(student["anonymous_number"])
+        for student in unit
+    }
+
+    if TRACE_ENABLED and unit_ids & TRACE_TARGET_IDS:
+        ids_text = ", ".join(
+            f"#{student['anonymous_number']}"
+            for student in unit
+        )
+
+        print(
+            f"[COST TRACE] {ids_text}"
+            f" | 후보 {team['team_number']}조"
+            f" | Skill={skill_cost:.4f} × {SKILL_WEIGHT} = {skill_weighted:.4f}"
+            f" | Major={major_cost:.4f} × {MAJOR_WEIGHT} = {major_weighted:.4f}"
+            f" | Career={career_cost:.4f} × {CAREER_WEIGHT} = {career_weighted:.4f}"
+            f" | Fill={fill_ratio:.4f} × {FILL_WEIGHT} = {fill_weighted:.4f}"
+            f" | TOTAL={total_cost:.4f}"
+        )
+
+    return total_cost
 
 
 def _add_unit(team, unit):
@@ -344,6 +382,21 @@ def create_teams(
                 global_career_ratio,
             ),
         )
+        
+        if TRACE_ENABLED:
+            unit_ids = {
+                str(student["anonymous_number"])
+                for student in unit
+            }
+
+            if unit_ids & TRACE_TARGET_IDS:
+                ids_text = ", ".join(
+                    f"#{student['anonymous_number']}"
+                    for student in unit
+                )
+                print(
+                    f"[SELECTED] {ids_text} -> {best_team['team_number']}조"
+                )
 
         _add_unit(
             best_team,
